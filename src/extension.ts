@@ -70,6 +70,29 @@ export async function activate(context: vscode.ExtensionContext) {
          lens_enabled: config.get<boolean>("lens.enabled", false),
          ini_path: config.get<string>("iniPath", ""),
       },
+      middleware: {
+         async provideCodeLenses(document, token, next) {
+            const lenses = await next(document, token);
+            const converter = client.protocol2CodeConverter;
+            for (const lens of lenses ?? []) {
+               const command = lens.command;
+               if (command?.command !== "editor.action.goToLocations") continue;
+
+               const [uri, position, locations] = command.arguments as [
+                  string,
+                  Position,
+                  Location[],
+               ];
+               command.arguments = [
+                  converter.asUri(uri),
+                  converter.asPosition(position),
+                  locations.map((location) => converter.asLocation(location)),
+                  locations.length === 1 ? "goto" : "peek",
+               ];
+            }
+            return lenses;
+         },
+      },
    };
 
    // Create the language client and start the client.
@@ -134,44 +157,6 @@ function registerCommands(context: vscode.ExtensionContext) {
       toggleMsSql(namespace);
    });
    context.subscriptions.push(toggleMsSQL);
-
-   let moveToLine = commands.registerCommand(
-      "stack.movetoLine",
-      (line: number) => {
-         const editor = window.activeTextEditor;
-         if (!editor) return; // No active editor
-
-         // Create a new position at the start of the line
-         const position = new vscode.Position(line, 0);
-
-         // Set the selection (collapsed to a single cursor)
-         editor.selection = new vscode.Selection(position, position);
-
-         // Optionally, reveal the line in the top of the editor
-         editor.revealRange(
-            new vscode.Range(position, position),
-            vscode.TextEditorRevealType.AtTop,
-         );
-      },
-   );
-   context.subscriptions.push(moveToLine);
-
-   // server sends plain LSP json, the built-in command needs vscode types:
-   // one location opens directly, several open a peek list
-   let goToLocations = commands.registerCommand(
-      "stack.goToLocations",
-      (uri: string, position: Position, locations: Location[]) => {
-         const converter = client.protocol2CodeConverter;
-         return commands.executeCommand(
-            "editor.action.goToLocations",
-            converter.asUri(uri),
-            converter.asPosition(position),
-            locations.map((location) => converter.asLocation(location)),
-            locations.length === 1 ? "goto" : "peek",
-         );
-      },
-   );
-   context.subscriptions.push(goToLocations);
 }
 
 export function deactivate(): Thenable<void> | undefined {
