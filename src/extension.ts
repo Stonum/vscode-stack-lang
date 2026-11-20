@@ -66,16 +66,6 @@ export async function activate(context: vscode.ExtensionContext) {
          { scheme: "file", language: "stack-resource" },
          { scheme: "file", language: "stack-dictionary" },
       ],
-      synchronize: {
-         // Notify the server about file changes for files contained in the workspace
-         fileEvents: [
-            workspace.createFileSystemWatcher("**/*.prg"),
-            workspace.createFileSystemWatcher("**/*.hdl"),
-            workspace.createFileSystemWatcher("**/*.sql"),
-            workspace.createFileSystemWatcher("**/*.rx*"),
-            workspace.createFileSystemWatcher("**/*.xdic"),
-         ],
-      },
       initializationOptions: {
          lens_enabled: config.get<boolean>("lens.enabled", false),
          ini_path: config.get<string>("iniPath", ""),
