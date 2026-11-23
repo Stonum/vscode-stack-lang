@@ -3,7 +3,7 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  * ------------------------------------------------------------------------------------------ */
 
-import { workspace, window, commands } from "vscode";
+import { workspace, commands } from "vscode";
 import * as vscode from "vscode";
 
 import * as path from "path";
@@ -22,7 +22,6 @@ import {
 import { togglePostgreSql, fieldsToPostgreSQL, toggleMsSql } from "./sqlUtils";
 
 let client: LanguageClient;
-let statusBarItem: vscode.StatusBarItem;
 
 export async function activate(context: vscode.ExtensionContext) {
    const command =
@@ -102,23 +101,6 @@ export async function activate(context: vscode.ExtensionContext) {
       serverOptions,
       clientOptions,
    );
-
-   const myCommandId = "custom/statusBar";
-   // Create a status bar item
-   statusBarItem = window.createStatusBarItem(
-      vscode.StatusBarAlignment.Left,
-      0,
-   );
-   context.subscriptions.push(statusBarItem);
-
-   client.onNotification(myCommandId, (params) => {
-      if (params.text != "") {
-         statusBarItem.text = params.text;
-         statusBarItem.show();
-      } else {
-         statusBarItem.hide();
-      }
-   });
 
    registerCommands(context);
 
