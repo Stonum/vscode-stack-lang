@@ -455,7 +455,7 @@
                "include": "#class-declaration"
             },
             {
-               "include": "#cast"
+               "include": "#unsupported-operator-sequences"
             },
             {
                "include": "#ternary-expression"
@@ -666,7 +666,7 @@
          ]
       },
       "parameter-name": {
-         "match": "(?:\\s*\\b(readonly)\\s+)?(?:\\s*\\b(public|private|protected)\\s+)?(\\.\\.\\.)?\\s*(?<!=|:)([_$[:alpha:]][_$[:alnum:]]*)\\s*(\\??)",
+         "match": "(?:\\s*\\b(readonly)\\s+)?(?:\\s*\\b(public|private|protected)\\s+)?(\\.\\.\\.)?\\s*(?<!=|:)([_$[:alpha:]][_$[:alnum:]]*)",
          "captures": {
             "1": {
                "name": "storage.modifier.stack"
@@ -679,37 +679,8 @@
             },
             "4": {
                "name": "variable.parameter.stack"
-            },
-            "5": {
-               "name": "keyword.operator.optional.stack"
             }
          }
-      },
-      "type": {
-         "name": "meta.type.stack",
-         "patterns": [
-            {
-               "include": "#comment"
-            },
-            {
-               "include": "#string"
-            },
-            {
-               "include": "#numeric-literal"
-            },
-            {
-               "include": "#type-operators"
-            },
-            {
-               "include": "#type-fn-type-parameters"
-            },
-            {
-               "include": "#type-paren-or-function-parameters"
-            },
-            {
-               "include": "#type-name"
-            }
-         ]
       },
       "function-parameters": {
          "name": "meta.parameters.stack",
@@ -744,109 +715,8 @@
             }
          ]
       },
-      "type-paren-or-function-parameters": {
-         "name": "meta.type.paren.cover.stack",
-         "begin": "\\s*(\\()",
-         "beginCaptures": {
-            "1": {
-               "name": "meta.brace.round.stack"
-            }
-         },
-         "end": "\\)",
-         "endCaptures": {
-            "0": {
-               "name": "meta.brace.round.stack"
-            }
-         },
-         "patterns": [
-            {
-               "include": "#type"
-            },
-            {
-               "include": "#function-parameters"
-            }
-         ]
-      },
-      "type-fn-type-parameters": {
-         "patterns": [
-            {
-               "name": "meta.type.constructor.stack",
-               "match": "(?<!\\.|\\$)\\b(new)\\b(?=\\s*\\<)",
-               "captures": {
-                  "1": {
-                     "name": "keyword.control.new.stack"
-                  }
-               }
-            },
-            {
-               "name": "meta.type.constructor.stack",
-               "begin": "(?<!\\.|\\$)\\b(new)\\b\\s*(?=\\()",
-               "beginCaptures": {
-                  "1": {
-                     "name": "keyword.control.new.stack"
-                  }
-               },
-               "end": "(?<=\\))",
-               "patterns": [
-                  {
-                     "include": "#function-parameters"
-                  }
-               ]
-            },
-            {
-               "name": "meta.type.function.stack",
-               "begin": "(?<=\\>)\\s*(?=\\()",
-               "end": "(?<=\\))",
-               "patterns": [
-                  {
-                     "include": "#function-parameters"
-                  }
-               ]
-            },
-            {
-               "name": "meta.type.function.stack",
-               "begin": "(?x)( \\s* (?= [(]\\s*( ([)]) |  (\\.\\.\\.) | ([_$[:alnum:]]+\\s*( ([:,?=])| ([)]\\s*=>) )) ) ) )",
-               "end": "(?<=\\))",
-               "patterns": [
-                  {
-                     "include": "#function-parameters"
-                  }
-               ]
-            }
-         ]
-      },
-      "type-operators": {
-         "patterns": [
-            {
-               "include": "#typeof-operator"
-            },
-            {
-               "name": "keyword.operator.type.stack",
-               "match": "[&|]"
-            }
-         ]
-      },
-      "type-name": {
-         "patterns": [
-            {
-               "match": "([_$[:alpha:]][_$[:alnum:]]*)\\s*(\\.)",
-               "captures": {
-                  "1": {
-                     "name": "entity.name.type.module.stack"
-                  },
-                  "2": {
-                     "name": "punctuation.accessor.stack"
-                  }
-               }
-            },
-            {
-               "name": "entity.name.type.stack",
-               "match": "[_$[:alpha:]][_$[:alnum:]]*"
-            }
-         ]
-      },
       "variable-initializer": {
-         "begin": "(?<!=|!)(=)(?!=)",
+         "begin": "(?<!=|!)(=)(?![=>])",
          "beginCaptures": {
             "1": {
                "name": "keyword.operator.assignment.stack"
@@ -1065,26 +935,6 @@
             }
          ]
       },
-      "cast": {
-         "name": "cast.expr.stack",
-         "begin": "(?:(?<=return|throw|[=(,:>*]))\\s*(<)(?!<?\\=)",
-         "beginCaptures": {
-            "1": {
-               "name": "meta.brace.angle.stack"
-            }
-         },
-         "end": ">",
-         "endCaptures": {
-            "0": {
-               "name": "meta.brace.angle.stack"
-            }
-         },
-         "patterns": [
-            {
-               "include": "#type"
-            }
-         ]
-      },
       "object-member": {
          "patterns": [
             {
@@ -1187,6 +1037,10 @@
             }
          ]
       },
+      "unsupported-operator-sequences": {
+         "comment": "Consume unsupported sequences before they can be split into valid Stack operators.",
+         "match": "===|!==|<>|<<=?|>>>=?|>>=?|(?:&&?|\\|\\|?|\\^)=|\\*\\*=?|\\?\\?=?|=>"
+      },
       "expression-operators": {
          "patterns": [
             {
@@ -1195,11 +1049,7 @@
             },
             {
                "name": "keyword.operator.expression.in.stack",
-               "match": "(?<!\\.|\\$)\\bin\\b(?!\\$)"
-            },
-            {
-               "name": "keyword.operator.expression.of.stack",
-               "match": "(?<!\\.|\\$)\\bof\\b(?!\\$)"
+               "match": "(?i:(?<!\\.|\\$)\\b(in|входитв)\\b(?!\\$))"
             },
             {
                "name": "keyword.operator.expression.instanceof.stack",
@@ -1214,27 +1064,6 @@
                "match": "(?i:(?<!\\.|\\$)\\b(classof|получитьКласс)\\b(?!\\$))"
             },
             {
-               "include": "#typeof-operator"
-            },
-            {
-               "name": "keyword.operator.expression.void.stack",
-               "match": "(?<!\\.|\\$)\\bvoid\\b(?!\\$)"
-            },
-            {
-               "begin": "(?<!\\.|\\$)\\bas\\b(?!\\$)",
-               "beginCaptures": {
-                  "0": {
-                     "name": "keyword.control.as.stack"
-                  }
-               },
-               "end": "(?=$|[;,:})\\]])",
-               "patterns": [
-                  {
-                     "include": "#type"
-                  }
-               ]
-            },
-            {
                "name": "keyword.operator.spread.stack",
                "match": "\\.\\.\\."
             },
@@ -1243,28 +1072,20 @@
                "match": "\\*=|(?<!\\()/=|%=|\\+=|\\-="
             },
             {
-               "name": "keyword.operator.assignment.compound.bitwise.stack",
-               "match": "\\&=|\\^=|<<=|>>=|>>>=|\\|="
-            },
-            {
-               "name": "keyword.operator.bitwise.shift.stack",
-               "match": "<<|>>>|>>"
-            },
-            {
                "name": "keyword.operator.comparison.stack",
-               "match": "===|!==|==|!=|\\bили\\b|\\bи\\b"
+               "match": "==|!="
             },
             {
                "name": "keyword.operator.relational.stack",
-               "match": "<=|>=|<>|<|>"
+               "match": "<=|>=|<|>"
             },
             {
                "name": "keyword.operator.logical.stack",
-               "match": "\\!|&&|\\|\\|"
+               "match": "!|&&|\\|\\||(?i:(?<!\\.|\\$)\\b(and|or|и|или)\\b(?!\\$))"
             },
             {
                "name": "keyword.operator.bitwise.stack",
-               "match": "\\&|~|\\^|\\|"
+               "match": "[&|]"
             },
             {
                "name": "keyword.operator.assignment.stack",
@@ -1283,10 +1104,6 @@
                "match": "%|\\*|/|-|\\+"
             }
          ]
-      },
-      "typeof-operator": {
-         "name": "keyword.operator.expression.typeof.stack",
-         "match": "(?<!\\.|\\$)\\btypeof\\b(?!\\$)"
       },
       "punctuation-comma": {
          "name": "punctuation.separator.comma.stack",
