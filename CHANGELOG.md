@@ -1,5 +1,9 @@
 **Changelog**
 ===============
+**Unreleased**
+------------------------------------
+* Restore embedded SQL highlighting in tagged template strings while preserving interpolation, including in dynamic table references and SQL comments.
+
 **v0.8.4 - 2026-11-17**
 ------------------------------------
 * **Fixed**:

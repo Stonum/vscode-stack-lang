@@ -490,14 +490,14 @@
                "match": "(?i:(?<!\\.|\\$)\\b(try|catch|finally|throw|попытка|исключение|перехват|заключение|вызватьисключение)\\b(?!\\$))"
             },
             {
-               "name": "keyword.control.loop.stack",
+               "name": 	"keyword.control.loop.stack",
                "match": "(?i:(?<!\\.|\\$)\\b(пока|для|элементов|while|for|прервать|продолжить|break|continue)\\b(?!\\$))"
             },
             {
                "match": "(?i:(?<!\\.|\\$)\\b(длявсех|forall)\\b(?=\\.*\\([^)]*\\))|\\([^)]*\\b(в|in)\\b[^)]*\\)\\b(?!\\$))",
                "captures": {
                   "1": {
-                     "name": 	"keyword.control.loop.stack"
+                     "name": "keyword.control.loop.stack"
                   },
                   "2": {
                      "name": "keyword.control.loop.stack"
@@ -1225,62 +1225,7 @@
                "match": "((~.+?~))"
             },
             {
-               "comment": "Названия БД stack.[...]",
-               "name": "keyword.control.stack",
-               "match": "(?i:stack.[\\[]\\w+\\s*\\w*[\\]])"
-            },
-            {
-               "comment": "Названия БД stack.Таблица",
-               "name": "keyword.control.stack",
-               "match": "(?i:stack.\\w+)"
-            },
-            {
-               "comment": "Ключевые слова sql",
-               "name": "keyword.other.stack",
-               "match": "(?i)\\b(is null|as|on|constraint|database|index|trigger|view|table|use|go|into|exec|execute|openquery|values|where|group|having|set|insert|select|delete|update|truncate|create|from|with|declare|from|union|all|inner|left|right|join|outer apply|cross apply|pivot|unpivot|order|over|by|in|ties|fetch|next|rows|last|first|nulls|partition|lateral|true|false)\\b"
-            },
-            {
-               "comment": "Условия sql",
-               "name": "keyword.other.stack",
-               "match": "(?i)\\b(if|case|then|when|else|end|begin|like|or|and|between|not|exists)\\b"
-            },
-            {
-               "comment": "Модификаторы sql",
-               "name": "keyword.other.stack",
-               "match": "(?i)\\b(top|distinct|limit|desc|asc)\\b"
-            },
-            {
-               "match": "(?i)\\b(concatenate|convert|lower|substring|translate|trim|upper)\\b",
-               "name": "keyword.other.stack"
-            },
-            {
-               "comment": "Типы переменных",
-               "match": "(?i)\\b(smallint|integer|bigint|decimal|numeric|real|smallserial|serial|bigserial|money|varchar|character|char|text|bytea|timestamp|date|time|interval|boolean|enum|point|line|lseg|box|path|polygon|circle|cidr|inet|macaddr|macaddr8|tsvector|tsquery|uuid|xml|json|jsonb|jsonpath|array|composite|int4range|int8range|numrange|tsrange|tstzrange|daterange|oid|regproc|regprocedure|regoper|regoperator|regclass|regtype|regrole|regnamespace|regconfig|regdictionary|any|anyelement|anyarray|anynonarray|anyenum|anyrange|cstring|internal|language_handler|fdw_handler|record|trigger|void|opaque)\\b",
-               "name": "keyword.other.stack"
-            },
-            {
-               "comment": "Временные таблицы",
-               "name": "keyword.control.stack",
-               "match": "#(\\w+)"
-            },
-            {
-               "comment": "Переменные @",
-               "name": "variable.assignment.stack",
-               "match": "@(\\w+)"
-            },
-            {
-               "comment": "Переменные SQL :1,:2 и тд",
-               "name": "variable.assignment.stack",
-               "match": "(:\\d+)"
-            },
-            {
-               "comment": "Переменные :par",
-               "name": "variable.assignment.stack",
-               "match": "(?<!:)(:\\w+)"
-            },
-            {
-               "comment": "числа",
-               "include": "#numeric-literal"
+               "include": "#sql-common"
             }
          ]
       },
@@ -1312,7 +1257,10 @@
                "include": "#string-format-placeholder"
             },
             {
-               "include": "#sql"
+               "include": "#template-sql-comment-single"
+            },
+            {
+               "include": "#template-sql"
             }
          ]
       },
@@ -1375,7 +1323,7 @@
       },
       "tagged-string-template-double": {
          "name": "string.template.tagged.stack",
-         "begin": "(?<![_$[:alnum:]])((?i:t)|т)(\")",
+         "begin": "(?<![_$[:alnum:]])((?i:t|т))(\")",
          "beginCaptures": {
             "1": {
                "name": "storage.type.string.tagged-template.stack"
@@ -1396,12 +1344,18 @@
             },
             {
                "include": "#string-character-escape"
+            },
+            {
+               "include": "#template-sql-comment-double"
+            },
+            {
+               "include": "#template-sql"
             }
          ]
       },
       "tagged-string-template-single": {
          "name": "string.template.tagged.stack",
-         "begin": "(?<![_$[:alnum:]])((?i:t)|т)(`)",
+         "begin": "(?<![_$[:alnum:]])((?i:t|т))(`)",
          "beginCaptures": {
             "1": {
                "name": "storage.type.string.tagged-template.stack"
@@ -1422,6 +1376,12 @@
             },
             {
                "include": "#string-character-escape"
+            },
+            {
+               "include": "#template-sql-comment-single"
+            },
+            {
+               "include": "#template-sql"
             }
          ]
       },
@@ -1640,6 +1600,106 @@
                      "end": "(?=$)"
                   }
                ]
+            }
+         ]
+      },
+      "template-sql": {
+         "patterns": [
+            {
+               "comment": "Названия БД Stack",
+               "name": "keyword.control.stack",
+               "match": "~[^~$\\r\\n\"`]+~"
+            },
+            {
+               "include": "#sql-common"
+            }
+         ]
+      },
+      "template-sql-comment-double": {
+         "name": "comment.line.double-dash.stack",
+         "begin": "--",
+         "end": "(?=$|\")",
+         "patterns": [
+            {
+               "include": "#tagged-string-template-substitution"
+            },
+            {
+               "include": "#string-character-escape"
+            }
+         ]
+      },
+      "template-sql-comment-single": {
+         "name": "comment.line.double-dash.stack",
+         "begin": "--",
+         "end": "(?=$|`)",
+         "patterns": [
+            {
+               "include": "#tagged-string-template-substitution"
+            },
+            {
+               "include": "#string-character-escape"
+            }
+         ]
+      },
+      "sql-common": {
+         "patterns": [
+            {
+               "comment": "Названия БД stack.[...]",
+               "name": "keyword.control.stack",
+               "match": "(?i:stack.[\\[]\\w+\\s*\\w*[\\]])"
+            },
+            {
+               "comment": "Названия БД stack.Таблица",
+               "name": "keyword.control.stack",
+               "match": "(?i:stack.\\w+)"
+            },
+            {
+               "comment": "Ключевые слова sql",
+               "name": "keyword.other.stack",
+               "match": "(?i)\\b(is null|as|on|constraint|database|index|trigger|view|table|use|go|into|exec|execute|openquery|values|where|group|having|set|insert|select|delete|update|truncate|create|from|with|declare|from|union|all|inner|left|right|join|outer apply|cross apply|pivot|unpivot|order|over|by|in|ties|fetch|next|rows|last|first|nulls|partition|lateral|true|false)\\b"
+            },
+            {
+               "comment": "Условия sql",
+               "name": "keyword.other.stack",
+               "match": "(?i)\\b(if|case|then|when|else|end|begin|like|or|and|between|not|exists)\\b"
+            },
+            {
+               "comment": "Модификаторы sql",
+               "name": "keyword.other.stack",
+               "match": "(?i)\\b(top|distinct|limit|desc|asc)\\b"
+            },
+            {
+               "match": "(?i)\\b(concatenate|convert|lower|substring|translate|trim|upper)\\b",
+               "name": "keyword.other.stack"
+            },
+            {
+               "comment": "Типы переменных",
+               "match": "(?i)\\b(smallint|integer|bigint|decimal|numeric|real|smallserial|serial|bigserial|money|varchar|character|char|text|bytea|timestamp|date|time|interval|boolean|enum|point|line|lseg|box|path|polygon|circle|cidr|inet|macaddr|macaddr8|tsvector|tsquery|uuid|xml|json|jsonb|jsonpath|array|composite|int4range|int8range|numrange|tsrange|tstzrange|daterange|oid|regproc|regprocedure|regoper|regoperator|regclass|regtype|regrole|regnamespace|regconfig|regdictionary|any|anyelement|anyarray|anynonarray|anyenum|anyrange|cstring|internal|language_handler|fdw_handler|record|trigger|void|opaque)\\b",
+               "name": "keyword.other.stack"
+            },
+            {
+               "comment": "Временные таблицы",
+               "name": "keyword.control.stack",
+               "match": "#(\\w+)"
+            },
+            {
+               "comment": "Переменные @",
+               "name": "variable.assignment.stack",
+               "match": "@(\\w+)"
+            },
+            {
+               "comment": "Переменные SQL :1,:2 и тд",
+               "name": "variable.assignment.stack",
+               "match": "(:\\d+)"
+            },
+            {
+               "comment": "Переменные :par",
+               "name": "variable.assignment.stack",
+               "match": "(?<!:)(:\\w+)"
+            },
+            {
+               "comment": "числа",
+               "include": "#numeric-literal"
             }
          ]
       }
