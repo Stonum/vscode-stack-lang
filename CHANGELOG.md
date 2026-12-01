@@ -1,8 +1,20 @@
 **Changelog**
 ===============
-**Unreleased**
+**v0.8.5 - 2026-12-01**
 ------------------------------------
-* Restore embedded SQL highlighting in tagged template strings while preserving interpolation, including in dynamic table references and SQL comments.
+* **Changed**:
+   + update the bundled language server to v0.8.4
+   + display workspace initialization through built-in LSP progress
+   + use server-managed file watchers and built-in CodeLens navigation
+* **Fixed**:
+   + restore embedded SQL highlighting in tagged template strings while preserving interpolation, including in dynamic table references and SQL comments
+   + align Stack operator highlighting with the parser
+   + keep the workspace index up to date when closed files are created, changed or deleted
+   + respect initial workspace folders and the legacy root URI
+   + format code at the cursor when the formatting range is empty
+   + return hover content as a single Markdown string
+   + use consistent CodeLens navigation commands for symbols and resource handlers
+   + mlang: resolve instance methods on variables initialized by class constructor calls
 
 **v0.8.4 - 2026-11-17**
 ------------------------------------
