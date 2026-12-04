@@ -1,5 +1,15 @@
 **Changelog**
 ===============
+**v0.8.6 - 2026-12-04**
+------------------------------------
+* **Changed**:
+   + update the bundled language server to v0.8.5
+   + move existing SQL conversion logic from the VS Code client to the language server while preserving command IDs, keybindings, selection handling and `namespace` / `dollar` arguments
+* **Added**:
+   + access to the existing PostgreSQL, MS SQL and field-name conversions through editor code actions
+* **Fixed**:
+   + skip SQL conversion edits when the document changes before the server response is applied
+
 **v0.8.5 - 2026-12-01**
 ------------------------------------
 * **Changed**:
