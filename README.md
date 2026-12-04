@@ -22,6 +22,13 @@ content parses as SQL is picked up automatically).
 
 - Formatting and diagnostics for Postgres and MS SQL dialects
 
+SQL conversions run in the language server. The existing commands
+`stack.togglePostgreSQL`, `stack.toggleMsSQL` and `stack.fieldsToPostgreSQL`
+retain their IDs and keybindings. All selections are sent together; a single
+empty selection converts the whole document. Toggle direction is shared across
+selections. Command arguments `namespace` (default `stack`) and `dollar` retain
+their behavior; PostgreSQL uses `$` by default in `.sql` files.
+
 ## Keyboard shortcuts
 |Description|Keybinding|
 |-|-|

@@ -1,136 +1,34 @@
 import * as vscode from 'vscode'
+import type { LanguageClient, WorkspaceEdit } from 'vscode-languageclient/node'
 
+type Operation = 'postgreSql' | 'msSql' | 'fields'
 
-const toPostgresTable = /~\$?([А-яёЁ0-9A-Za-z_\-\(\) ]+)~/g
-const toPostgresArray = /~(\[([^\]])*\])~/g;
-
-
-export function togglePostgreSql(
-   namespace: string = 'stack',
-   addDollar: boolean = false,
-): void {
+export const transformSql = async (
+   client: LanguageClient,
+   operation: Operation,
+   namespace = 'stack',
+   dollar = false,
+): Promise<void> => {
    const editor = vscode.window.activeTextEditor
-   if (!editor) {
-      return
-   }
-   let hasTilda = false
-   forAllSelections(editor, (r, t) => {
-      hasTilda = hasTilda || !!t.match(toPostgresTable) || !!t.match(toPostgresArray)
+   if (!editor) return
+
+   const document = editor.document
+   const version = document.version
+   const edit = await client.sendRequest<WorkspaceEdit | null>('workspace/executeCommand', {
+      command: 'stack.sqlTransform',
+      arguments: [{
+         uri: document.uri.toString(),
+         version,
+         ranges: editor.selections.map(selection => client.code2ProtocolConverter.asRange(selection)),
+         operation,
+         namespace,
+         dollar,
+      }],
    })
-
-   if (hasTilda) {
-      convertToSql(namespace)
-   } else {
-      convertFromPostgreSql(namespace, addDollar)
-   }
-}
-
-export function toggleMsSql(
-   namespace: string = 'stack'
-): void {
-   const editor = vscode.window.activeTextEditor
-   if (!editor) {
-      return
-   }
-   let hasTilda = false
-   forAllSelections(editor, (r, t) => {
-      hasTilda = hasTilda || !!t.match(toPostgresTable)
-   })
-
-   if (hasTilda) {
-      convertToSql(namespace)
-   } else {
-      convertFromMsSql(namespace)
-   }
-}
-
-function convertFromPostgreSql(
-   namespace: string = 'stack',
-   addDollar: boolean = false,
-): void {
-   const editor = vscode.window.activeTextEditor
-   if (!editor) {
-      return
-   }
-
-   editor.edit(b => {
-      const re1 = new RegExp(namespace + '\\.\\[([^\\]]*)\\]', 'gi')  // replace stack.[table name] to ~table name~
-      const re2 = new RegExp(namespace + '\\."([^"]*)"', 'g') // replace stack."table name" to ~table name~
-      const re3 = new RegExp(namespace + '\\.([^\\s\\(]*)', 'g')  // replace stack.table to ~table~
-      const repl = addDollar ? '~$$$1~' : '~$1~'
-
-      forAllSelections(editor, (range, text) => {
-         b.replace(range, text.replace(re1, repl).replace(re2, repl).replace(re3, repl)
-            .replace(/(\[([^\]])*\])/g, "~$1~") // replace []::int to ~[]~::int
-         )
-      })
-   })
-}
-
-function convertFromMsSql(
-   namespace: string = 'stack',
-   addDollar: boolean = false,
-): void {
-   const editor = vscode.window.activeTextEditor
-   if (!editor) {
-      return
-   }
-
-   editor.edit(b => {
-      const re1 = new RegExp(namespace + '\\.\\[([^\\]]*)\\]', 'gi')  // replace stack.[table name] to ~table name~
-      const re2 = new RegExp(namespace + '\\."([^"]*)"', 'g') // replace stack."table name" to ~table name~
-      const re3 = new RegExp(namespace + '\\.([^\\s\\(]*)', 'g')  // replace stack.table to ~table~
-      const repl = '~$1~'
-
-      forAllSelections(editor, (range, text) => {
-         b.replace(range, text.replace(re1, repl).replace(re2, repl).replace(re3, repl))
-      })
-   })
-}
-
-function convertToSql(namespace: string = 'stack'): void {
-   const editor = vscode.window.activeTextEditor
-   if (!editor) {
-      return
-   }
-
-   editor.edit(b => {
-      const repl = namespace + '."$1"';
-
-      forAllSelections(editor, (range, text) => {
-         b.replace(range, text.replace(toPostgresTable, repl).replace(toPostgresArray, "$1"))
-      })
-   })
-}
-
-function forAllSelections(
-   editor: vscode.TextEditor,
-   func: (range: vscode.Range, text: string) => void,
-): void {
-   if (editor.selections.length === 1 && editor.selections[0].isEmpty) {
-      func(
-         new vscode.Range(
-            new vscode.Position(0, 0),
-            editor.document.lineAt(editor.document.lineCount - 1).range.end,
-         ),
-         editor.document.getText(),
-      )
-   } else {
-      for (let i = 0; i < editor.selections.length; i++) {
-         func(editor.selections[i], editor.document.getText(editor.selections[i]))
+   if (edit) {
+      const workspaceEdit = await client.protocol2CodeConverter.asWorkspaceEdit(edit)
+      if (document.version === version) {
+         await vscode.workspace.applyEdit(workspaceEdit)
       }
    }
-}
-
-export function fieldsToPostgreSQL(): void {
-   const editor = vscode.window.activeTextEditor
-   if (!editor) {
-      return
-   }
-
-   editor.edit(b => {
-      forAllSelections(editor, (range, text) => {
-         b.replace(range, text.replace(/[\[\]]/g, '"'))
-      })
-   })
 }

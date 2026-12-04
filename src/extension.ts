@@ -19,7 +19,7 @@ import {
    TransportKind,
 } from "vscode-languageclient/node";
 
-import { togglePostgreSql, fieldsToPostgreSQL, toggleMsSql } from "./sqlUtils";
+import { transformSql } from "./sqlUtils";
 
 let client: LanguageClient;
 
@@ -107,7 +107,7 @@ export async function activate(context: vscode.ExtensionContext) {
    client.start();
 }
 
-function registerCommands(context: vscode.ExtensionContext) {
+const registerCommands = (context: vscode.ExtensionContext) => {
    let togglePSQL = commands.registerCommand(
       "stack.togglePostgreSQL",
       (args) => {
@@ -117,7 +117,7 @@ function registerCommands(context: vscode.ExtensionContext) {
 
          const namespace = args?.namespace || "stack";
          const dollar = args?.dollar || extension === "sql" || false;
-         togglePostgreSql(namespace, dollar);
+         return transformSql(client, "postgreSql", namespace, dollar);
       },
    );
    context.subscriptions.push(togglePSQL);
@@ -125,21 +125,17 @@ function registerCommands(context: vscode.ExtensionContext) {
    let fieldsToPSQL = commands.registerCommand(
       "stack.fieldsToPostgreSQL",
       () => {
-         fieldsToPostgreSQL();
+         return transformSql(client, "fields");
       },
    );
    context.subscriptions.push(fieldsToPSQL);
 
    let toggleMsSQL = commands.registerCommand("stack.toggleMsSQL", (args) => {
-      const activeEditor = vscode.window.activeTextEditor;
-      const path = activeEditor?.document.uri.path;
-      const extension = path?.split(".").pop();
-
       const namespace = args?.namespace || "stack";
-      toggleMsSql(namespace);
+      return transformSql(client, "msSql", namespace);
    });
    context.subscriptions.push(toggleMsSQL);
-}
+};
 
 export function deactivate(): Thenable<void> | undefined {
    if (!client) {
