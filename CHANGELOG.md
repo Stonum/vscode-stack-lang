@@ -1,9 +1,13 @@
 **Changelog**
 ===============
+**v0.8.7 - 2026-12-14**
+------------------------------------
+* **Fixed**:
+   + format report files
+
 **v0.8.6 - 2026-12-04**
 ------------------------------------
 * **Changed**:
-   + update the bundled language server to v0.8.5
    + move existing SQL conversion logic from the VS Code client to the language server while preserving command IDs, keybindings, selection handling and `namespace` / `dollar` arguments
 * **Added**:
    + access to the existing PostgreSQL, MS SQL and field-name conversions through editor code actions
@@ -13,7 +17,6 @@
 **v0.8.5 - 2026-12-01**
 ------------------------------------
 * **Changed**:
-   + update the bundled language server to v0.8.4
    + display workspace initialization through built-in LSP progress
    + use server-managed file watchers and built-in CodeLens navigation
 * **Fixed**:
